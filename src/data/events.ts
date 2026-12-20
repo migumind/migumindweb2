@@ -24,12 +24,18 @@ const text = (...paras: string[]) =>
 export const LOCAL_EVENTS: EventItem[] = [
   {
     _id: 'local-kinselas-2026-12-27',
-    title: 'Live painting at Kinselas',
+    title: 'Sugar&Spice x Mirror Ball Jammie: Year-end Party Special',
     slug: 'kinselas-live-painting-2026',
     date: '2026-12-27',
-    location: 'Kinselas',
+    time: '6pm – late',
+    location: 'Kinselas Middle Bar, 383 Bourke St, Darlinghurst',
     city: 'Sydney',
     country: 'Australia',
+    collaborators: [{name: 'Mirror Ball Jammie', instagram: 'mbj.battle_in_a_club'}],
+    description: text(
+      'A year-end dance battle and party with live painting by Migu.',
+      'Also T4 knitting by Yu-P and a best dress award with a T4 beanie prize. Every ticket includes a first drink.',
+    ),
   },
   {
     _id: 'local-knots-x-migu-2026-12-18',
