@@ -50,6 +50,16 @@ export const LOCAL_EVENTS: EventItem[] = [
       'Opening day 18 December: live paint and sip, live art, live music and interactive sculptures. The exhibition runs 18 to 25 December.',
       'With Reddy Artz, akimboatelier, Celly, Migu, Jett Stanton, Wasei, Dom Willkom, Dodge Pangburn and more.',
     ),
+    localImages: [
+      {src: '/events/knots-x-migu-xhibit-4/xhibit-4-01.jpg', width: 1600, height: 1067},
+      {src: '/events/knots-x-migu-xhibit-4/xhibit-4-02.jpg', width: 1200, height: 1600},
+      {src: '/events/knots-x-migu-xhibit-4/xhibit-4-03.jpg', width: 1600, height: 1200},
+      {src: '/events/knots-x-migu-xhibit-4/xhibit-4-04.jpg', width: 1600, height: 1200},
+      {src: '/events/knots-x-migu-xhibit-4/xhibit-4-05.jpg', width: 1600, height: 1200},
+      {src: '/events/knots-x-migu-xhibit-4/xhibit-4-06.jpg', width: 1200, height: 1600},
+      {src: '/events/knots-x-migu-xhibit-4/xhibit-4-07.jpg', width: 1600, height: 1200},
+      {src: '/events/knots-x-migu-xhibit-4/xhibit-4-08.jpg', width: 1200, height: 1600},
+    ],
   },
   {
     _id: 'local-paddington-chess-2026-12-09',

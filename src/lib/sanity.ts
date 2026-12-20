@@ -177,6 +177,8 @@ export type EventItem = {
   description?: any[]
   images?: {_key?: string; asset?: {_ref?: string}}[]
   videos?: {_key?: string; url?: string; mimeType?: string}[]
+  /** Photos kept in the repo under public/ (quick-add events), shown with any Sanity photos. */
+  localImages?: {src: string; width: number; height: number}[]
 }
 
 export const getEvents = () =>
