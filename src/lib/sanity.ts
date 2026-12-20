@@ -1,4 +1,5 @@
 import {sanityClient} from 'sanity:client'
+import {LOCAL_EVENTS, withLocalEvents} from '../data/events'
 
 export const CATS: [string, string][] = [
   ['all', 'All'],
@@ -179,15 +180,28 @@ export type EventItem = {
 }
 
 export const getEvents = () =>
-  sanityClient.fetch<EventItem[]>(
-    `*[_type == "event" && defined(slug.current)]|order(order asc, date desc){
+  sanityClient
+    .fetch<EventItem[]>(
+      `*[_type == "event" && defined(slug.current)]|order(order asc, date desc){
       _id, title, date, time, link, collaborators[]{name, instagram}, location, city, country, coordinates, logoStyle, description,
       poster, posterByMigu,
       images[defined(asset)]{_key, asset},
       videos[defined(asset)]{_key, "url": asset->url, "mimeType": asset->mimeType},
       "slug": slug.current
     }`,
-  )
+    )
+    .then((fromSanity) => {
+      // Slot each quick-add event in by date, keeping Sanity's own order around it.
+      const list = [...fromSanity]
+      const sanitySlugs = new Set(fromSanity.map((e) => e.slug))
+      for (const e of LOCAL_EVENTS) {
+        if (sanitySlugs.has(e.slug)) continue
+        const at = list.findIndex((x) => x.date && e.date && x.date < e.date)
+        if (at === -1) list.push(e)
+        else list.splice(at, 0, e)
+      }
+      return list
+    })
 
 /** Today's date in Sydney, as YYYY-MM-DD (what Sanity date fields hold). */
 export const sydneyToday = () => new Intl.DateTimeFormat('en-CA', {timeZone: 'Australia/Sydney'}).format(new Date())
@@ -202,6 +216,12 @@ export const getUpcomingEvents = () =>
     }`,
     {today: sydneyToday()},
   )
+    .then((fromSanity) => {
+      const today = sydneyToday()
+      return withLocalEvents(fromSanity, (e) => !!e.date && e.date >= today).sort((a, b) =>
+        (a.date ?? '').localeCompare(b.date ?? ''),
+      )
+    })
 
 export type Sticker = {_key?: string; asset?: {_ref?: string}; size?: number}
 
