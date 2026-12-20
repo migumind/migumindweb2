@@ -11,6 +11,16 @@ import type {EventItem} from '../lib/sanity'
  * Copy a block, change the details, keep dates as YYYY-MM-DD.
  * Events dated today or later show under "Upcoming events".
  */
+/** Turns plain paragraphs into the rich-text shape the event page expects. */
+const text = (...paras: string[]) =>
+  paras.map((t, i) => ({
+    _type: 'block',
+    _key: `p${i}`,
+    style: 'normal',
+    markDefs: [],
+    children: [{_type: 'span', _key: `s${i}`, text: t, marks: []}],
+  }))
+
 export const LOCAL_EVENTS: EventItem[] = [
   {
     _id: 'local-kinselas-2026-12-27',
@@ -22,13 +32,18 @@ export const LOCAL_EVENTS: EventItem[] = [
     country: 'Australia',
   },
   {
-    _id: 'local-oxford-st-2026-12-18',
-    title: 'Migumind exhibition + live painting night',
-    slug: 'oxford-st-exhibition-2026',
+    _id: 'local-knots-x-migu-2026-12-18',
+    title: 'KNOTS x MIGU: xhibit_4',
+    slug: 'knots-x-migu-xhibit-4',
     date: '2026-12-18',
     location: '83 Oxford St',
     city: 'Sydney',
     country: 'Australia',
+    collaborators: [{name: 'knots.raw'}],
+    description: text(
+      'Opening day 18 December: live paint and sip, live art, live music and interactive sculptures. The exhibition runs 18 to 25 December.',
+      'With Reddy Artz, akimboatelier, Celly, Migu, Jett Stanton, Wasei, Dom Willkom, Dodge Pangburn and more.',
+    ),
   },
   {
     _id: 'local-paddington-chess-2026-12-09',
@@ -49,6 +64,25 @@ export const LOCAL_EVENTS: EventItem[] = [
     location: 'The Galeries',
     city: 'Sydney',
     country: 'Australia',
+    collaborators: [{name: 'Audio-Technica'}, {name: 'Kurt Lam'}, {name: 'Wake and Brew'}],
+    description: text(
+      'A pop-up by Audio-Technica with live art by Migu, live beats and ambient music by Kurt Lam, and tea and coffee by Wake and Brew.',
+      'Limited edition audio-themed screen prints on the day. Poster and illustration by Migu.',
+    ),
+  },
+  {
+    _id: 'local-illustation-v1-2026-11-28',
+    title: 'Illustation v1: Osoi Brunswick',
+    slug: 'illustation-v1-osoi-brunswick',
+    date: '2026-11-28',
+    time: '10am–4pm',
+    location: 'Osoi Brunswick, Unit 3/219 Albion St',
+    city: 'Melbourne',
+    country: 'Australia',
+    description: text(
+      'Art stalls, music and coffee, with beats by silentjay and chino. Poster by Migu.',
+      'Lineup: blinkerfluid, 1sun.one1, kosala, migu, rookie, tyron tran, byne, spiff, max towers and more.',
+    ),
   },
   {
     _id: 'local-heaps-normal-2026-11-22',
