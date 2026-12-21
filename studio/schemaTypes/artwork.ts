@@ -18,12 +18,17 @@ export default defineType({
       type: 'string',
       description: 'Shown uppercase, e.g. ACRYLIC / OIL / CANVAS',
     }),
-    defineField({name: 'dimensions', type: 'string'}),
+    defineField({
+      name: 'dimensions',
+      type: 'string',
+      description: 'Width x height in cm, e.g. 100 x 50 cm. For 3D works add depth: 30 x 40 x 20 cm.',
+    }),
     defineField({
       name: 'description',
       type: 'array',
       of: [{type: 'block'}],
-      description: 'Shown on the artwork page, under the details.',
+      title: 'Story',
+      description: 'A line or two about the piece. Shown on the artwork page, under the image.',
     }),
     defineField({
       name: 'status',
@@ -40,16 +45,28 @@ export default defineType({
       initialValue: 'available',
     }),
     defineField({
+      name: 'price',
+      title: 'Price (AUD)',
+      type: 'number',
+      description: 'Numbers only, e.g. 450. Shown only while the piece is Available. Leave empty for "price on enquiry".',
+      validation: (r) => r.min(0),
+    }),
+    defineField({
       name: 'category',
+      title: 'Kind of work',
       type: 'string',
+      description:
+        'Paintings, Sketches & works on paper, or 3D works. Each has its own section on the Artworks page. The older choices below stay for pieces already filed under them.',
       options: {
         list: [
           {title: 'Paintings', value: 'paintings'},
-          {title: 'Drawings', value: 'drawings'},
-          {title: 'Prints', value: 'prints'},
-          {title: 'Commissions', value: 'commissions'},
-          {title: 'Live work', value: 'live'},
-          {title: 'Other', value: 'other'},
+          {title: 'Sketches & works on paper', value: 'paper'},
+          {title: '3D works', value: '3d'},
+          {title: 'Drawings (older, shows with works on paper)', value: 'drawings'},
+          {title: 'Prints (older, shows with works on paper)', value: 'prints'},
+          {title: 'Commissions (older)', value: 'commissions'},
+          {title: 'Live work (older)', value: 'live'},
+          {title: 'Other (older)', value: 'other'},
         ],
       },
       validation: (r) => r.required(),

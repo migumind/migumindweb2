@@ -1,9 +1,13 @@
 import {sanityClient} from 'sanity:client'
 import {LOCAL_EVENTS, withLocalEvents} from '../data/events'
 
+// Labels for every "Kind of work" value in Sanity. The Artworks page groups
+// these into sections; see lib/artwork-kinds.ts.
 export const CATS: [string, string][] = [
   ['all', 'All'],
   ['paintings', 'Paintings'],
+  ['paper', 'Sketches & works on paper'],
+  ['3d', '3D works'],
   ['drawings', 'Drawings'],
   ['prints', 'Prints'],
   ['commissions', 'Commissions'],
@@ -27,6 +31,8 @@ export type Artwork = {
   medium?: string
   dimensions?: string
   status?: string
+  /** AUD. Only shown while status is 'available'. */
+  price?: number
   category: string
   gridWidth?: number
   image?: {asset?: {_ref?: string}}
@@ -36,7 +42,7 @@ export type Artwork = {
 }
 
 const ARTWORK_FIELDS = `
-  _id, title, year, medium, dimensions, status, category, gridWidth, image, description,
+  _id, title, year, medium, dimensions, status, price, category, gridWidth, image, description,
   "slug": slug.current,
   "exhibition": exhibition->{title, number, accent, "slug": slug.current},
   "studioEntries": studioEntries[]->{title, "slug": slug.current}

@@ -1,0 +1,32 @@
+---
+// One kind of work on the Artworks page (Paintings, Sketches & works on paper,
+// 3D works...): a heading with its count, then the cards. The page decides
+// which sections exist; see lib/artwork-kinds.ts.
+import ArtworkCard from './ArtworkCard.astro'
+import type {ArtworkKind} from '../lib/artwork-kinds'
+import type {Artwork} from '../lib/sanity'
+
+interface Props {
+  kind: ArtworkKind
+  works: Artwork[]
+}
+
+const {kind, works} = Astro.props
+---
+
+<section class="kindsec" id={kind.anchor} data-kind={kind.key}>
+  <div class="sh">
+    <h2>{kind.label}</h2>
+    <div class="r"><span class="m dimmer">{String(works.length).padStart(2, '0')} {works.length === 1 ? 'WORK' : 'WORKS'}</span></div>
+  </div>
+  <div class="grid12">
+    {works.map((a) => <ArtworkCard artwork={a} />)}
+  </div>
+</section>
+
+<style>
+  .kindsec {
+    scroll-margin-top: 90px;
+    padding-bottom: clamp(30px, 5vw, 60px);
+  }
+</style>
