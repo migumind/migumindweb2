@@ -30,7 +30,7 @@ const city = [geo?.city, e.country].filter(Boolean).join(', ')
 // Seed each page's wall differently so no two events look identical.
 const wallSeed = [...e.slug].reduce((s, c) => s + c.charCodeAt(0), 0)
 
-// Photos scattered like prints on a table: each tilted and nudged a little, the same every build.
+// Photos for the sliding strip (r and y are left over from the old scattered layout).
 const photos = (e.images ?? [])
   .filter((img) => img.asset)
   .map((img, i) => ({
@@ -118,25 +118,66 @@ function clip(i: number) {
       </div>
 
       {
+        e.finalArt && (
+          <section class="evfinal" aria-label={`${e.title}, the final art`}>
+            <span class="m dim">THE FINAL ART</span>
+            <figure>
+              <a href={e.finalArt.src} target="_blank" rel="noopener">
+                <img src={e.finalArt.src} alt={`${e.title}, the finished artwork`} width={e.finalArt.width} height={e.finalArt.height} loading="lazy" />
+              </a>
+              {e.finalArt.caption && <figcaption class="m dim">{e.finalArt.caption}</figcaption>}
+            </figure>
+          </section>
+        )
+      }
+
+      {
         media.length > 0 && (
-          <section class="evphotos" aria-label={`${e.title} photographs`}>
-            <span class="m dim">
-              FROM THE DAY / {[photos.length && `${String(photos.length).padStart(2, '0')} PHOTOS`, clips.length && `${String(clips.length).padStart(2, '0')} CLIPS`].filter(Boolean).join(' + ')}
-            </span>
-            <div class="scatter">
+          <section class="evphotos" aria-label={`${e.title} photographs`} data-carousel>
+            <div class="evphotos-head">
+              <span class="m dim">
+                FROM THE DAY / {[photos.length && `${String(photos.length).padStart(2, '0')} PHOTOS`, clips.length && `${String(clips.length).padStart(2, '0')} CLIPS`].filter(Boolean).join(' + ')}
+              </span>
+              <span class="evnav">
+                <button type="button" class="m" data-dir="-1" aria-label="Previous photo">←</button>
+                <button type="button" class="m" data-dir="1" aria-label="Next photo">→</button>
+              </span>
+            </div>
+            <div class="track" tabindex="0">
               {media.map((m) =>
                 m.kind === 'photo' ? (
-                  <a class="snapshot" href={m.full} target="_blank" rel="noopener" style={`--r:${m.r}deg;--y:${m.y}px`}>
+                  <a class="slide" href={m.full} target="_blank" rel="noopener">
                     <img src={m.src} alt={`${e.title}, photo ${m.n}`} loading="lazy" style={`aspect-ratio:${m.ratio}`} />
                   </a>
                 ) : (
-                  <span class="snapshot clip" style={`--r:${m.r}deg;--y:${m.y}px`}>
+                  <span class="slide clip">
                     <video data-hero src={m.src} muted loop playsinline autoplay preload="metadata" aria-label={`${e.title}, clip ${m.n}`} />
                     <span class="rec m" aria-hidden="true">● REC</span>
                   </span>
                 ),
               )}
             </div>
+          </section>
+        )
+      }
+
+      {
+        e.thanks && e.thanks.length > 0 && (
+          <section class="evthanks" aria-label="Special thanks">
+            <span class="m dim">SPECIAL THANKS</span>
+            <ul>
+              {e.thanks.map((t) => (
+                <li>
+                  {t.instagram ? (
+                    <a href={`https://instagram.com/${t.instagram.replace(/^@/, '')}`} target="_blank" rel="noopener">
+                      {t.name} <span class="ig">@{t.instagram.replace(/^@/, '')}</span>
+                    </a>
+                  ) : (
+                    t.name
+                  )}
+                </li>
+              ))}
+            </ul>
           </section>
         )
       }
@@ -162,4 +203,22 @@ function clip(i: number) {
       <div style="height:clamp(40px,6vw,80px)"></div>
     </div>
   </div>
+  <script>
+    // Arrow buttons scroll the photo strip one picture at a time; swiping and the keyboard work without them.
+    for (const box of document.querySelectorAll<HTMLElement>('[data-carousel]')) {
+      const track = box.querySelector<HTMLElement>('.track')
+      if (!track) continue
+      for (const btn of box.querySelectorAll<HTMLButtonElement>('[data-dir]')) {
+        btn.addEventListener('click', () => {
+          const dir = Number(btn.dataset.dir)
+          const slides = [...track.children] as HTMLElement[]
+          const left = track.scrollLeft
+          const target = dir > 0
+            ? slides.find((el) => el.offsetLeft - track.offsetLeft > left + 4)
+            : [...slides].reverse().find((el) => el.offsetLeft - track.offsetLeft < left - 4)
+          track.scrollTo({left: target ? target.offsetLeft - track.offsetLeft : dir > 0 ? track.scrollWidth : 0, behavior: 'smooth'})
+        })
+      }
+    }
+  </script>
 </Base>

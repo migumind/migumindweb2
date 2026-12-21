@@ -60,6 +60,18 @@ export const LOCAL_EVENTS: EventItem[] = [
       {src: '/events/knots-x-migu-xhibit-4/xhibit-4-07.jpg', width: 1600, height: 1200},
       {src: '/events/knots-x-migu-xhibit-4/xhibit-4-08.jpg', width: 1200, height: 1600},
     ],
+    finalArt: {src: '/events/knots-x-migu-xhibit-4/xhibit-4-final-art.jpg', width: 1450, height: 1172},
+    thanks: [
+      {name: 'Knots', instagram: 'knots.raw'},
+      {name: 'Reddy Artz'},
+      {name: 'akimboatelier'},
+      {name: 'Celly'},
+      {name: 'Jett Stanton'},
+      {name: 'Wasei'},
+      {name: 'Dom Willkom'},
+      {name: 'Dodge Pangburn'},
+      {name: 'Everyone who came through and painted'},
+    ],
   },
   {
     _id: 'local-paddington-chess-2026-12-09',
