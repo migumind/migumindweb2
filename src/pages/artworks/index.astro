@@ -1,9 +1,17 @@
 ---
+// Artworks page. Layers, top to bottom:
+//   band (title + count) → kind filter buttons → one ArtworkSection per kind.
+// Kinds and their order live in lib/artwork-kinds.ts; pieces come from Sanity
+// (Artwork documents) via getArtworks() in lib/sanity.ts.
+// A kind with no pieces gets no section and no button, so 3D works appears
+// on its own once the first 3D piece is published.
 import Base from '../../layouts/Base.astro'
-import ArtworkCard from '../../components/ArtworkCard.astro'
-import {CATS, getArtworks} from '../../lib/sanity'
+import ArtworkSection from '../../components/ArtworkSection.astro'
+import {getArtworks} from '../../lib/sanity'
+import {groupByKind} from '../../lib/artwork-kinds'
 
 const artworks = await getArtworks()
+const groups = groupByKind(artworks)
 ---
 
 <Base title="Artworks — Migumind" section="artworks">
@@ -14,19 +22,22 @@ const artworks = await getArtworks()
     </div>
 
     <div class="wrap">
-      <div class="filters" role="group" aria-label="Filter artworks by category">
-        {
-          CATS.map(([key, label]) => (
-            <button type="button" data-f={key} aria-pressed={key === 'all' ? 'true' : 'false'}>
-              {label}
-            </button>
-          ))
-        }
-        <span class="count m" id="shown">{artworks.length} SHOWN</span>
-      </div>
+      {
+        groups.length > 1 && (
+          <div class="filters" role="group" aria-label="Show one kind of work">
+            <button type="button" data-f="all" aria-pressed="true">All</button>
+            {groups.map(({kind}) => (
+              <button type="button" data-f={kind.key} data-anchor={kind.anchor} aria-pressed="false">
+                {kind.short}
+              </button>
+            ))}
+            <span class="count m" id="shown">{artworks.length} SHOWN</span>
+          </div>
+        )
+      }
 
-      <div class="grid12" id="agrid">
-        {artworks.map((a) => <ArtworkCard artwork={a} />)}
+      <div id="kinds">
+        {groups.map(({kind, works}) => <ArtworkSection kind={kind} works={works} />)}
       </div>
 
       {artworks.length === 0 && <p class="body">No artworks published yet.</p>}
@@ -39,27 +50,37 @@ const artworks = await getArtworks()
 <script is:inline>
   ;(function () {
     var filters = document.querySelector('.filters')
-    var grid = document.getElementById('agrid')
+    var kinds = document.getElementById('kinds')
     var shown = document.getElementById('shown')
-    if (!filters || !grid || !shown) return
+    if (!filters || !kinds || !shown) return
+
+    function show(want, push) {
+      var count = 0
+      var anchor = ''
+      filters.querySelectorAll('button[data-f]').forEach(function (b) {
+        var on = b.dataset.f === want
+        b.setAttribute('aria-pressed', String(on))
+        if (on && b.dataset.anchor) anchor = b.dataset.anchor
+      })
+      kinds.querySelectorAll('.kindsec').forEach(function (sec) {
+        var match = want === 'all' || sec.dataset.kind === want
+        sec.hidden = !match
+        if (match) count += sec.querySelectorAll('.card').length
+      })
+      shown.textContent = count + ' SHOWN'
+      // migumind.com/artworks#paintings opens straight to that kind.
+      if (push) history.replaceState(null, '', anchor ? '#' + anchor : location.pathname)
+    }
 
     filters.addEventListener('click', function (e) {
       var btn = e.target.closest('button[data-f]')
-      if (!btn) return
-      var want = btn.dataset.f
-
-      filters.querySelectorAll('button[data-f]').forEach(function (b) {
-        b.setAttribute('aria-pressed', String(b === btn))
-      })
-
-      var count = 0
-      grid.querySelectorAll('.card').forEach(function (card) {
-        var match = want === 'all' || card.dataset.category === want
-        card.hidden = !match
-        if (match) count++
-      })
-
-      shown.textContent = count + ' SHOWN'
+      if (btn) show(btn.dataset.f, true)
     })
+
+    var start = location.hash.slice(1)
+    if (start) {
+      var btn = filters.querySelector('button[data-anchor="' + CSS.escape(start) + '"]')
+      if (btn) show(btn.dataset.f, false)
+    }
   })()
 </script>

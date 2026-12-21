@@ -2,8 +2,9 @@
 import {PortableText} from 'astro-portabletext'
 import Base from '../../layouts/Base.astro'
 import ArtworkCard from '../../components/ArtworkCard.astro'
-import {CATS, STATUS, getArtworks, type Artwork} from '../../lib/sanity'
+import {STATUS, getArtworks, type Artwork} from '../../lib/sanity'
 import {ratioOf, urlFor} from '../../lib/image'
+import {kindOf, priceLabel} from '../../lib/artwork-kinds'
 
 export async function getStaticPaths() {
   const artworks = await getArtworks()
@@ -15,7 +16,7 @@ export async function getStaticPaths() {
       total: artworks.length,
       prev: artworks[(i - 1 + artworks.length) % artworks.length],
       next: artworks[(i + 1) % artworks.length],
-      related: artworks.filter((x) => x._id !== artwork._id && x.category === artwork.category).slice(0, 3),
+      related: artworks.filter((x) => x._id !== artwork._id && kindOf(x.category).key === kindOf(artwork.category).key).slice(0, 3),
     },
   }))
 }
@@ -31,7 +32,8 @@ interface Props {
 
 const {artwork: a, index, total, prev, next, related} = Astro.props
 const no = String(index + 1).padStart(3, '0')
-const categoryLabel = CATS.find(([k]) => k === a.category)?.[1] ?? a.category
+const kind = kindOf(a.category)
+const price = priceLabel(a)
 ---
 
 <Base title={`${a.title} — Migumind`} section="artworks">
@@ -73,7 +75,8 @@ const categoryLabel = CATS.find(([k]) => k === a.category)?.[1] ?? a.category
             {a.year && <div><dt>Year</dt><dd>{a.year}</dd></div>}
             {a.medium && <div><dt>Medium</dt><dd>{a.medium}</dd></div>}
             {a.dimensions && <div><dt>Dimensions</dt><dd>{a.dimensions}</dd></div>}
-            <div><dt>Category</dt><dd>{categoryLabel}</dd></div>
+            {price && <div><dt>Price</dt><dd>{price}</dd></div>}
+            <div><dt>Kind</dt><dd><a href={`/artworks#${kind.anchor}`}>{kind.label}</a></dd></div>
             {a.exhibition && <div><dt>Exhibition</dt><dd>{a.exhibition.title}</dd></div>}
           </dl>
 
@@ -114,7 +117,7 @@ const categoryLabel = CATS.find(([k]) => k === a.category)?.[1] ?? a.category
           <section class="blk" style="border-top:1px solid var(--rule)">
             <div class="sh">
               <h2>Related works</h2>
-              <div class="r"><span class="m dimmer">SAME CATEGORY</span></div>
+              <div class="r"><span class="m dimmer">SAME KIND</span></div>
             </div>
             <div class="grid12">
               {related.map((r) => <ArtworkCard artwork={r} width={4} />)}

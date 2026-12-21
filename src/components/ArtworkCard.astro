@@ -1,6 +1,7 @@
 ---
 import {STATUS, type Artwork} from '../lib/sanity'
 import {ratioOf, urlFor} from '../lib/image'
+import {priceLabel} from '../lib/artwork-kinds'
 
 interface Props {
   artwork: Artwork
@@ -9,6 +10,7 @@ interface Props {
 
 const {artwork: a, width} = Astro.props
 const w = width ?? a.gridWidth ?? 4
+const price = priceLabel(a)
 ---
 
 <a class={`card w${w}`} href={`/artworks/${a.slug}`} data-category={a.category}>
@@ -33,6 +35,6 @@ const w = width ?? a.gridWidth ?? 4
   </div>
   <div class="under">
     <span>{a.dimensions}</span>
-    <span>{a.status ? STATUS[a.status] : ''}</span>
+    <span>{a.status ? STATUS[a.status] : ''}{price && ` · ${price}`}</span>
   </div>
 </a>
