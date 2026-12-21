@@ -47,7 +47,7 @@ export const LOCAL_EVENTS: EventItem[] = [
     country: 'Australia',
     collaborators: [{name: 'knots.raw'}],
     description: text(
-      'Opening day 18 December: live paint and sip, live art, live music and interactive sculptures. The exhibition runs 18 to 25 December.',
+      'Opening day 18 December: live paint and sip, live art, live music and interactive sculptures. The exhibition runs 18 to 23 December.',
       'With Reddy Artz, akimboatelier, Celly, Migu, Jett Stanton, Wasei, Dom Willkom, Dodge Pangburn and more.',
     ),
     localImages: [
