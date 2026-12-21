@@ -26,6 +26,7 @@ export const SYDNEY_VENUES: Venue[] = [
   {name: 'East Sydney Community and Arts Centre', area: 'Darlinghurst', lat: -33.8784, lng: 151.2162, match: ['east sydney community']},
   {name: 'Studios 301', area: 'Surry Hills', lat: -33.8814, lng: 151.2133, match: ['studios 301', 'studio 301']},
   {name: '39 Wellington St', area: 'Chippendale', lat: -33.8866, lng: 151.2016, match: ['39 wellington st']},
+  {name: 'Heaps Normal Health Club', area: 'Marrickville', lat: -33.9054, lng: 151.1645, match: ['heaps normal']},
   {name: 'Sydney Park', area: 'St Peters', lat: -33.9098, lng: 151.1852, match: ['sydney park']},
   {name: 'Parramatta Lanes', area: 'Parramatta', lat: -33.8131, lng: 151.0058, match: ['parramatta lanes']},
 ]
