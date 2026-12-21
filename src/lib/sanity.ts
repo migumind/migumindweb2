@@ -180,7 +180,7 @@ export type EventItem = {
   /** Photos kept in the repo under public/ (quick-add events), shown with any Sanity photos. */
   localImages?: {src: string; width: number; height: number}[]
   /** One picture of the finished piece, shown big under the event details. */
-  finalArt?: {src: string; width: number; height: number; caption?: string}
+  finalArt?: {src?: string; width?: number; height?: number; caption?: string; asset?: {_ref?: string}}
   /** People and places to thank, shown at the end of the event page. */
   thanks?: {name: string; instagram?: string}[]
 }
@@ -193,6 +193,7 @@ export const getEvents = () =>
       poster, posterByMigu,
       images[defined(asset)]{_key, asset},
       videos[defined(asset)]{_key, "url": asset->url, "mimeType": asset->mimeType},
+      finalArt{asset, caption}, thanks[]{name, instagram},
       "slug": slug.current
     }`,
     )

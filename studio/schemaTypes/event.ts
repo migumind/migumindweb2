@@ -127,9 +127,36 @@ export default defineType({
       type: 'array',
       of: [defineArrayMember({type: 'image', options: {hotspot: true}})],
       description:
-        'Shown as a shuffleable stack. Drag in as many as you like — three or more reads best.',
+        'Shown as a sliding strip, every photo the same height. Drag in as many as you like — three or more reads best.',
       options: {layout: 'grid'},
       group: 'main',
+    }),
+    defineField({
+      name: 'finalArt',
+      title: 'Final art',
+      type: 'image',
+      group: 'main',
+      options: {hotspot: true},
+      description: 'One picture of the finished piece. Gets its own big section above the photographs.',
+      fields: [defineField({name: 'caption', type: 'string', description: 'Optional, e.g. the title and size of the piece.'})],
+    }),
+    defineField({
+      name: 'thanks',
+      title: 'Special thanks',
+      type: 'array',
+      group: 'main',
+      description: 'People and places to thank. Shown as a list at the end of the event page.',
+      of: [
+        defineArrayMember({
+          type: 'object',
+          name: 'thank',
+          fields: [
+            defineField({name: 'name', type: 'string', validation: (r) => r.required()}),
+            defineField({name: 'instagram', title: 'Instagram handle', type: 'string', description: 'Without the @'}),
+          ],
+          preview: {select: {title: 'name', subtitle: 'instagram'}},
+        }),
+      ],
     }),
     defineField({
       name: 'videos',

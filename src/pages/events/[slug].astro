@@ -63,6 +63,13 @@ photos.forEach((p, i) => {
   if (i % 2 === 1 && ci < clips.length) media.push(clip(ci++))
 })
 while (ci < clips.length) media.push(clip(ci++))
+// The final art comes from Sanity (an uploaded image) or from public/ (quick-add events).
+const finalArt = e.finalArt?.asset
+  ? {src: urlFor(e.finalArt).width(2000).fit('max').auto('format').url(), full: urlFor(e.finalArt).url(), ratio: ratioOf(e.finalArt, '4 / 3'), caption: e.finalArt.caption}
+  : e.finalArt?.src
+    ? {src: e.finalArt.src, full: e.finalArt.src, ratio: `${e.finalArt.width ?? 4} / ${e.finalArt.height ?? 3}`, caption: e.finalArt.caption}
+    : null
+const thanks = (e.thanks ?? []).filter((t) => t.name)
 function clip(i: number) {
   const v = clips[i]
   return {kind: 'video' as const, src: v.url!, type: v.mimeType, n: i + 1, r: (((wallSeed + i * 41) % 7) - 3) * 1.5, y: ((wallSeed + i * 29) % 4) * 10 - 15}
@@ -118,14 +125,14 @@ function clip(i: number) {
       </div>
 
       {
-        e.finalArt && (
+        finalArt && (
           <section class="evfinal" aria-label={`${e.title}, the final art`}>
             <span class="m dim">THE FINAL ART</span>
             <figure>
-              <a href={e.finalArt.src} target="_blank" rel="noopener">
-                <img src={e.finalArt.src} alt={`${e.title}, the finished artwork`} width={e.finalArt.width} height={e.finalArt.height} loading="lazy" />
+              <a href={finalArt.full} target="_blank" rel="noopener">
+                <img src={finalArt.src} alt={`${e.title}, the finished artwork`} loading="lazy" style={`aspect-ratio:${finalArt.ratio}`} />
               </a>
-              {e.finalArt.caption && <figcaption class="m dim">{e.finalArt.caption}</figcaption>}
+              {finalArt.caption && <figcaption class="m dim">{finalArt.caption}</figcaption>}
             </figure>
           </section>
         )
@@ -162,11 +169,11 @@ function clip(i: number) {
       }
 
       {
-        e.thanks && e.thanks.length > 0 && (
+        thanks.length > 0 && (
           <section class="evthanks" aria-label="Special thanks">
             <span class="m dim">SPECIAL THANKS</span>
             <ul>
-              {e.thanks.map((t) => (
+              {thanks.map((t) => (
                 <li>
                   {t.instagram ? (
                     <a href={`https://instagram.com/${t.instagram.replace(/^@/, '')}`} target="_blank" rel="noopener">
