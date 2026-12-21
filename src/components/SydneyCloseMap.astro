@@ -1,0 +1,401 @@
+---
+// Sydney close-up: a street map of the CBD and inner west under the globe on
+// /events. Pins come from src/lib/sydney-venues.ts (or exact coordinates set in
+// Sanity Studio). Leaflet is self-hosted in public/vendor/leaflet and only loads
+// when this section scrolls near the screen. Map tiles: OpenStreetMap.
+import type {EventItem} from '../lib/sanity'
+import {formatDate, sydneyToday} from '../lib/sanity'
+import {resolveSydneySpot} from '../lib/sydney-venues'
+
+interface Props {
+  events: EventItem[]
+}
+
+const {events} = Astro.props
+const today = sydneyToday()
+
+type Group = {
+  key: string
+  name: string
+  area?: string
+  lat: number
+  lng: number
+  upcoming: boolean
+  events: {title: string; slug: string; date: string; upcoming: boolean}[]
+}
+
+// One pin per venue: events at the same spot share it.
+const groups = new Map<string, Group>()
+let unplaced = 0
+for (const e of events) {
+  const isSydney = /sydney|parramatta/i.test(`${e.city ?? ''} ${e.location ?? ''}`)
+  const spot = resolveSydneySpot(e)
+  if (!spot) {
+    if (isSydney) unplaced++
+    continue
+  }
+  const key = `${spot.lat.toFixed(4)},${spot.lng.toFixed(4)}`
+  const upcoming = !!e.date && e.date >= today
+  const g = groups.get(key) ?? {key, name: spot.name, area: spot.area, lat: spot.lat, lng: spot.lng, upcoming: false, events: []}
+  g.upcoming ||= upcoming
+  g.events.push({title: e.title, slug: e.slug, date: e.date ? formatDate(e.date) : '', upcoming})
+  groups.set(key, g)
+}
+// Venues with something coming up first, then by how many events, then A to Z.
+const spots = [...groups.values()].sort(
+  (a, b) => Number(b.upcoming) - Number(a.upcoming) || b.events.length - a.events.length || a.name.localeCompare(b.name),
+)
+const total = spots.reduce((n, s) => n + s.events.length, 0)
+---
+
+<section class="blk sydmap" data-sydmap data-spots={JSON.stringify(spots)}>
+  <div class="sh">
+    <h2>Sydney up close</h2>
+    <span class="m m11 dim">
+      {String(total).padStart(2, '0')} EVENTS / {String(spots.length).padStart(2, '0')} SPOTS / CBD + INNER WEST
+    </span>
+  </div>
+
+  <div class="sydmap-bar" role="group" aria-label="Jump the map to an area">
+    <button type="button" data-area="cbd" class="on">CBD</button>
+    <button type="button" data-area="inner">Inner West</button>
+    <button type="button" data-area="east">Darlinghurst + Surry Hills</button>
+    <button type="button" data-area="all">All Sydney pins</button>
+  </div>
+
+  <div class="sydmap-frame">
+    <div class="sydmap-map" data-sydmap-canvas aria-label="Street map of Sydney with a pin at each event venue"></div>
+    <p class="sydmap-hint m" data-sydmap-hint>Tap the map, then scroll or pinch to zoom — tap a pin</p>
+  </div>
+
+  <ol class="sydmap-list">
+    {
+      spots.map((s, i) => (
+        <li>
+          <button type="button" data-spot={s.key}>
+            <span class="no m m11 dimmer">{String(i + 1).padStart(2, '0')}</span>
+            <span class="nm">
+              {s.name}
+              {s.area && <span class="m m11 dim"> / {s.area}</span>}
+            </span>
+            <span class="ct m m11">
+              {s.upcoming && <span class="nx">NEXT</span>}
+              {s.events.length} {s.events.length === 1 ? 'EVENT' : 'EVENTS'}
+            </span>
+          </button>
+        </li>
+      ))
+    }
+  </ol>
+  {unplaced > 0 && (
+    <p class="m m11 dimmer sydmap-note">
+      {unplaced} more Sydney {unplaced === 1 ? 'event has' : 'events have'} no venue pinned yet
+    </p>
+  )}
+</section>
+
+<script>
+  type Ev = {title: string; slug: string; date: string; upcoming: boolean}
+  type Spot = {key: string; name: string; area?: string; lat: number; lng: number; upcoming: boolean; events: Ev[]}
+
+  // [south, west], [north, east]
+  const AREAS: Record<string, [[number, number], [number, number]]> = {
+    cbd: [[-33.884, 151.198], [-33.855, 151.222]],
+    inner: [[-33.91, 151.12], [-33.862, 151.2]],
+    east: [[-33.892, 151.205], [-33.872, 151.228]],
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-sydmap]')) lazy(root)
+
+  // Only fetch Leaflet when the section is close to the screen.
+  function lazy(root: HTMLElement) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return
+        io.disconnect()
+        loadLeaflet().then(() => init(root))
+      },
+      {rootMargin: '400px'},
+    )
+    io.observe(root)
+  }
+
+  let leaflet: Promise<void> | null = null
+  function loadLeaflet() {
+    if ((window as any).L) return Promise.resolve()
+    leaflet ??= new Promise<void>((resolve, reject) => {
+      const css = document.createElement('link')
+      css.rel = 'stylesheet'
+      css.href = '/vendor/leaflet/leaflet.css'
+      document.head.append(css)
+      const js = document.createElement('script')
+      js.src = '/vendor/leaflet/leaflet.js'
+      js.onload = () => resolve()
+      js.onerror = reject
+      document.head.append(js)
+    })
+    return leaflet
+  }
+
+  function init(root: HTMLElement) {
+    const L = (window as any).L
+    const spots: Spot[] = JSON.parse(root.dataset.spots || '[]')
+    const el = root.querySelector<HTMLElement>('[data-sydmap-canvas]')!
+    const hint = root.querySelector<HTMLElement>('[data-sydmap-hint]')!
+
+    const map = L.map(el, {
+      zoomControl: true,
+      scrollWheelZoom: false, // wheel zoom switches on once the map is tapped, so the page still scrolls past it
+      minZoom: 10,
+      maxZoom: 19,
+      maxBounds: [[-34.3, 150.6], [-33.4, 151.6]],
+      attributionControl: true,
+    })
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      className: 'sydmap-tiles',
+    }).addTo(map)
+    map.fitBounds(AREAS.cbd)
+
+    const wake = () => {
+      map.scrollWheelZoom.enable()
+      hint.hidden = true
+    }
+    map.on('click', wake)
+    map.on('focus', wake)
+    el.addEventListener('mouseleave', () => map.scrollWheelZoom.disable())
+
+    const markers = new Map<string, any>()
+    for (const s of spots) {
+      const icon = L.divIcon({
+        className: '',
+        html: `<span class="sydpin${s.upcoming ? ' next' : ''}">${s.events.length}</span>`,
+        iconSize: [28, 28],
+        iconAnchor: [14, 14],
+        popupAnchor: [0, -14],
+      })
+      const m = L.marker([s.lat, s.lng], {icon, title: s.name, keyboard: true}).addTo(map)
+      m.bindPopup(() => popup(s), {className: 'sydpop', maxWidth: 260})
+      markers.set(s.key, m)
+    }
+
+    // Built with DOM nodes, not HTML strings, so event titles show as plain text.
+    function popup(s: Spot) {
+      const box = document.createElement('div')
+      const head = document.createElement('p')
+      head.className = 'sp-h'
+      head.textContent = s.area ? `${s.name} / ${s.area}` : s.name
+      box.append(head)
+      const ul = document.createElement('ul')
+      for (const e of s.events) {
+        const li = document.createElement('li')
+        const a = document.createElement('a')
+        a.href = `/events/${e.slug}`
+        const t = document.createElement('span')
+        t.className = 'sp-t'
+        t.textContent = e.title
+        const d = document.createElement('span')
+        d.className = 'sp-d'
+        d.textContent = [e.upcoming ? 'NEXT' : '', e.date].filter(Boolean).join(' / ')
+        a.append(t, d)
+        li.append(a)
+        ul.append(li)
+      }
+      box.append(ul)
+      return box
+    }
+
+    const buttons = root.querySelectorAll<HTMLButtonElement>('[data-area]')
+    for (const b of buttons) {
+      b.addEventListener('click', () => {
+        buttons.forEach((x) => x.classList.toggle('on', x === b))
+        const area = b.dataset.area!
+        if (area === 'all') {
+          if (spots.length) map.flyToBounds(L.latLngBounds(spots.map((s) => [s.lat, s.lng])), {padding: [30, 30], duration: 0.8})
+        } else {
+          map.flyToBounds(AREAS[area], {duration: 0.8})
+        }
+      })
+    }
+
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-spot]')) {
+      b.addEventListener('click', () => {
+        const m = markers.get(b.dataset.spot!)
+        if (!m) return
+        buttons.forEach((x) => x.classList.remove('on'))
+        el.scrollIntoView({behavior: 'smooth', block: 'center'})
+        map.flyTo(m.getLatLng(), 17, {duration: 0.8})
+        map.once('moveend', () => m.openPopup())
+      })
+    }
+  }
+</script>
+
+<style>
+  .sydmap-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+  .sydmap-bar button {
+    border: 1px solid var(--rule);
+    padding: 6px 11px;
+    font-family: var(--m);
+    font-size: 9.5px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .sydmap-bar button:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+  .sydmap-bar button.on {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+
+  .sydmap-frame {
+    position: relative;
+    border: 1px solid var(--ink);
+  }
+  .sydmap-map {
+    height: min(68vh, 560px);
+    min-height: 340px;
+    background: #e6e3d6;
+    z-index: 0;
+  }
+  .sydmap-hint {
+    position: absolute;
+    left: 50%;
+    bottom: 14px;
+    z-index: 500;
+    margin: 0;
+    transform: translateX(-50%) rotate(-1deg);
+    background: var(--fixed-ink);
+    color: var(--fixed-paper);
+    padding: 7px 11px;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .sydmap-list {
+    list-style: none;
+    margin: 14px 0 0;
+    padding: 0;
+    columns: 2 320px;
+    column-gap: var(--gut);
+  }
+  .sydmap-list li {
+    break-inside: avoid;
+  }
+  .sydmap-list button {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: baseline;
+    text-align: left;
+    padding: 10px 0;
+    border-top: 1px solid var(--rule);
+    transition:
+      padding-left 0.18s,
+      background 0.18s;
+  }
+  .sydmap-list button:hover {
+    padding-left: 8px;
+    background: var(--paper-2);
+  }
+  .sydmap-list .nm {
+    font-weight: 600;
+  }
+  .sydmap-list .ct {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    color: var(--ink-2);
+  }
+  .sydmap-list .nx {
+    background: var(--mustard);
+    color: var(--fixed-ink);
+    padding: 1px 5px;
+  }
+  .sydmap-note {
+    margin: 10px 0 0;
+  }
+
+  /* Leaflet's own markup, so these reach past this component's scope. */
+  :global(.sydmap-tiles) {
+    /* Print the street map in the globe's paper-and-sage inks. */
+    filter: grayscale(1) sepia(0.32) hue-rotate(48deg) saturate(0.7) contrast(0.92) brightness(1.04);
+  }
+  :global(.sydpin) {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #f5c6d2;
+    border: 1.5px solid var(--fixed-ink);
+    box-shadow: 2px 2px 0 var(--fixed-ink);
+    color: var(--fixed-ink);
+    font: 700 11px/1 var(--m);
+  }
+  :global(.sydpin.next) {
+    background: var(--mustard);
+  }
+  :global(.sydpop .leaflet-popup-content-wrapper) {
+    border-radius: 0;
+    border: 1px solid var(--fixed-ink);
+    background: var(--fixed-paper);
+    color: var(--fixed-ink);
+    box-shadow: 3px 3px 0 var(--fixed-ink);
+  }
+  :global(.sydpop .leaflet-popup-tip) {
+    background: var(--fixed-paper);
+    border: 1px solid var(--fixed-ink);
+  }
+  :global(.sydpop .leaflet-popup-content) {
+    margin: 12px 14px;
+    font-family: var(--f);
+  }
+  :global(.sydpop .sp-h) {
+    margin: 0 0 6px;
+    font: 500 9.5px/1.35 var(--m);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #565a51;
+  }
+  :global(.sydpop ul) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  :global(.sydpop li a) {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 0;
+    border-top: 1px solid #c7c3b4;
+    color: var(--fixed-ink);
+  }
+  :global(.sydpop li a:hover .sp-t) {
+    text-decoration: underline;
+  }
+  :global(.sydpop .sp-t) {
+    font-weight: 700;
+    font-size: 13px;
+    line-height: 1.25;
+  }
+  :global(.sydpop .sp-d) {
+    font: 400 9.5px/1.35 var(--m);
+    letter-spacing: 0.06em;
+    color: #565a51;
+  }
+  :global(.sydmap .leaflet-control-attribution) {
+    font: 400 9px/1.4 var(--m);
+  }
+</style>

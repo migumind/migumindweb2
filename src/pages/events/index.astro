@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro'
 import EventGlobe from '../../components/EventGlobe.astro'
 import EventLogo from '../../components/EventLogo.astro'
 import StickerWall from '../../components/StickerWall.astro'
+import SydneyCloseMap from '../../components/SydneyCloseMap.astro'
 import UpcomingEvents from '../../components/UpcomingEvents.astro'
 import {formatDate, getEvents, getEventsPage} from '../../lib/sanity'
 import {resolveGeo} from '../../lib/cities'
@@ -35,6 +36,9 @@ const pins = placed
     </section>
 
     <div class="wrap">
+      <!-- Street-level map of the CBD and inner west: src/components/SydneyCloseMap.astro -->
+      <SydneyCloseMap events={events} />
+
       <UpcomingEvents limit={12} linkAll={false} />
 
       <section class="blk">
