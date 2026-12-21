@@ -41,6 +41,19 @@ const photos = (e.images ?? [])
     r: (((wallSeed + i * 37) % 9) - 4) * 1.3,
     y: ((wallSeed + i * 53) % 5) * 9 - 18,
   }))
+// Quick-add events can carry their own photos from public/, already sized for the web.
+const sanityCount = photos.length
+;(e.localImages ?? []).forEach((img, j) => {
+  const i = sanityCount + j
+  photos.push({
+    n: i + 1,
+    src: img.src,
+    full: img.src,
+    ratio: `${img.width} / ${img.height}`,
+    r: (((wallSeed + i * 37) % 9) - 4) * 1.3,
+    y: ((wallSeed + i * 53) % 5) * 9 - 18,
+  })
+})
 // Clips sit among the prints: one after every couple of photos.
 const clips = (e.videos ?? []).filter((v) => v.url)
 const media: ({kind: 'photo'} & (typeof photos)[number] | {kind: 'video'; src: string; type?: string; n: number; r: number; y: number})[] = []
