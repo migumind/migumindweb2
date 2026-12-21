@@ -117,6 +117,7 @@ export const LOCAL_EVENTS: EventItem[] = [
     title: 'Heaps Normal Health Club',
     slug: 'heaps-normal-health-club',
     date: '2026-11-22',
+    location: 'Heaps Normal Health Club, Marrickville',
     city: 'Sydney',
     country: 'Australia',
     collaborators: [{name: 'Gazal'}, {name: 'byjaye'}],
