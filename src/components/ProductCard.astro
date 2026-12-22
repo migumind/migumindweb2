@@ -8,7 +8,7 @@ interface Props {
 const {product: p} = Astro.props
 ---
 
-<a class="card w4" href={p.url}>
+<a class={`card w4${p.available ? '' : ' sold'}`} href={p.url}>
   <div class="shot">
     <span class="frame" style={p.image ? `aspect-ratio:${p.image.width} / ${p.image.height}` : 'aspect-ratio:1'}>
       {p.image && <img src={p.image.src} alt={p.title} loading="lazy" />}
@@ -17,8 +17,8 @@ const {product: p} = Astro.props
     <span class="plate b"></span>
   </div>
   <div class="meta">
-    <h3>{p.title}</h3>
-    <span class="sm">{p.price}</span>
+    <h3>{p.available ? p.title : <s>{p.title}</s>}</h3>
+    <span class="sm">{p.available ? p.price : <s>{p.price}</s>}</span>
   </div>
   <div class="under">
     <span>SHOP.MIGUMIND.COM</span>

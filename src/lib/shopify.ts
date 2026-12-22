@@ -34,6 +34,9 @@ type RawCollection = {handle: string; title: string}
 const HIDDEN = new Set(['frontpage'])
 // Collections listed first on the shop page, in this order; the rest follow in store order.
 const FIRST = ['migumags']
+// Products marked sold out by hand, so the site shows them crossed out even when the store's
+// public JSON doesn't report stock (the single-product endpoint never does).
+const SOLD_OUT = new Set(['migumag-v1'])
 
 const blurbOf = (html = '', max = 240) => {
   const text = html.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim()
@@ -52,7 +55,7 @@ const toProduct = (p: RawProduct): StoreProduct => {
     price: (prices.some((x) => x !== low) ? 'From ' : '') + money.format(low),
     blurb: blurbOf(p.body_html),
     // The single-product endpoint omits `available`; treat missing as in stock.
-    available: p.variants.some((v) => v.available !== false),
+    available: !SOLD_OUT.has(p.handle) && p.variants.some((v) => v.available !== false),
     image: img && {src: `${img.src}${img.src.includes('?') ? '&' : '?'}width=900`, width: img.width, height: img.height},
   }
 }

@@ -118,6 +118,9 @@ main{min-height:60vh}
 .card h3{font-variation-settings:"wght" 650;font-size:15px;margin:0;text-transform:uppercase;letter-spacing:-.005em;line-height:1.2}
 .card .sm{font-family:var(--m);font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);line-height:1.45;text-align:right;white-space:nowrap}
 .card .under{font-family:var(--m);font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--rule);padding-top:6px}
+/* sold out: title and price crossed out in vermilion, status called out */
+.card.sold s{text-decoration-color:var(--vermilion);text-decoration-thickness:2px}
+.card.sold .under span:last-child{color:var(--vermilion)}
 
 /* ============ filters ============ */
 .filters{display:flex;flex-wrap:wrap;gap:7px;padding-block:16px 22px;border-bottom:1px solid var(--rule);margin-bottom:24px}
@@ -386,6 +389,13 @@ footer.ft .fw{font-variation-settings:"wdth" 122,"wght" 850;font-size:clamp(42px
 .newdrop .cta{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);padding:11px 18px;
   font-variation-settings:"wght" 650;font-size:14px;text-transform:uppercase;letter-spacing:.01em;transition:gap .16s}
 .newdrop .drop:hover .cta{gap:18px}
+/* sold out: the title and price get a vermilion strike, a stamp sits on the cover, the button goes quiet */
+.newdrop .sold s{text-decoration-color:var(--vermilion);text-decoration-thickness:.09em}
+.newdrop .sold .price s{text-decoration-thickness:2px}
+.newdrop .soldtag{position:absolute;top:clamp(10px,2vw,18px);right:clamp(-14px,-1vw,-8px);background:var(--vermilion);color:var(--paper);
+  border:1px solid var(--ink);padding:7px 12px 6px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;rotate:8deg}
+.newdrop .sold .cta{background:transparent;color:var(--ink-3);border-color:var(--ink-3)}
+.newdrop .sold:hover .cta{gap:10px}
 @media(max-width:700px){.newdrop .drop{grid-template-columns:1fr}.newdrop .cover{width:min(78%,340px);margin:0 auto}}
 
 /* ============ shop hero: the illustration, a speech bubble, and the collection chips ============ */

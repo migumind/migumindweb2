@@ -198,19 +198,20 @@ const introPoster = home?.introPoster
                 <a class="m dimmer" href="/shop">ALL →</a>
               </div>
             </div>
-            <a class="drop" href={drop.url}>
+            <a class={`drop${drop.available ? '' : ' sold'}`} href={drop.url}>
               {drop.image && (
                 <span class="cover">
                   <img src={drop.image.src} width={drop.image.width} height={drop.image.height} alt={`${drop.title} cover`} loading="lazy" />
+                  {!drop.available && <span class="soldtag m" aria-hidden="true">Sold out</span>}
                 </span>
               )}
               <span class="info">
                 <span class="m dim">OUT NOW / {drop.available ? 'AVAILABLE' : 'SOLD OUT'}</span>
-                <span class="ttl">{drop.title}</span>
+                <span class="ttl">{drop.available ? drop.title : <s>{drop.title}</s>}</span>
                 {drop.blurb && <span class="blurb">{drop.blurb}</span>}
                 <span class="buy">
-                  <span class="price">{drop.price}</span>
-                  <span class="cta">Get your copy →</span>
+                  <span class="price">{drop.available ? drop.price : <s>{drop.price}</s>}</span>
+                  <span class="cta">{drop.available ? 'Get your copy →' : 'Sold out'}</span>
                 </span>
               </span>
             </a>
